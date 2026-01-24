@@ -22,7 +22,8 @@ if {$useCmark == 1} {
 }
 
 # Add https support
-http::register https 443 [list ::tls::socket -ssl3 0 -ssl2 0 -tls1 1]
+set protocol "http/1.1"
+http::register https 443 [list ::tls::socket -autoservername 1 -require 1 -alpn [list [string tolower $protocol]]]
 
 # Setup Window size
 wm geometry . 960x660+20+10
