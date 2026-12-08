@@ -37,57 +37,6 @@ if { [catch {package require awthemes}]==0} {
 # Global variable
 set basedir ""
 
-# Menu
-ttk::frame .menubar -relief raised -borderwidth 2
-pack .menubar -side top -fill x
-
-ttk::menubutton .menubar.file -text File -menu .menubar.file.menu
-menu .menubar.file.menu -tearoff 0
-.menubar.file.menu add command -label Open  -command Open
-.menubar.file.menu add command -label Close -command Close
-.menubar.file.menu add command -label Quit  -command Exit
-ttk::menubutton .menubar.help -text Help -menu .menubar.help.menu
-menu .menubar.help.menu -tearoff 0
-.menubar.help.menu add command -label About -command HelpAbout
-pack .menubar.file .menubar.help -side left
-
-# Contextual Menus
-menu .menu
-foreach i [list Exit] {
-    .menu add command -label $i -command $i
-}
-
-if {[tk windowingsystem]=="aqua"} {
-    bind . <2> "tk_popup .menu %X %Y"
-    bind . <Control-1> "tk_popup .menu %X %Y"
-} else {
-    bind . <3> "tk_popup .menu %X %Y"
-}
-
-# Add Tkhtml widget
-pack [ttk::scrollbar .vsb -orient vertical -command {.label yview}] -side right -fill y
-html .label -yscrollcommand {.vsb set} -shrink 1 -imagecmd GetImageCmd
-.label handler "node" "a" ATagHandler
-pack .label -fill both -expand 1
-
-# Handle special key
-bind all <F1> HelpAbout
-
-# Handle Key event for TKhtml widget
-bind .label <Prior> {%W yview scroll -1 pages}
-bind .label <Next>  {%W yview scroll 1 pages}
-bind .label <Up>    {%W yview scroll -1 pages}
-bind .label <Down>  {%W yview scroll 1 pages}
-bind .label <Left>  {%W yview scroll -1 pages}
-bind .label <Right> {%W yview scroll 1 pages}
-bind .label <Home>  {%W yview moveto 0}
-bind .label <End>   {%W yview moveto 1}
-
-bind .label <1>  {
-    HrefBinding .label %x %y
-}
-
-
 #=================================================================
 # Tkhtml Handler and help function
 #=================================================================
@@ -234,7 +183,7 @@ proc Open {} {
         set ::basedir [file dirname $openfile]
 
         set data [OpenMdFile $openfile]
-	ResetAndParse $data
+        ResetAndParse $data
     }	
 }
 
@@ -253,5 +202,72 @@ proc Exit {} {
 proc HelpAbout {} {
     set ans [tk_messageBox -title "About" -type ok -message \
     "A simple markdown file viewer." ]
+}
+
+
+#=================================================================
+# UI
+#=================================================================
+
+# Menu
+ttk::frame .menubar -relief raised -borderwidth 2
+pack .menubar -side top -fill x
+
+ttk::menubutton .menubar.file -text File -menu .menubar.file.menu
+menu .menubar.file.menu -tearoff 0
+.menubar.file.menu add command -label Open  -command Open
+.menubar.file.menu add command -label Close -command Close
+.menubar.file.menu add command -label Quit  -command Exit
+ttk::menubutton .menubar.help -text Help -menu .menubar.help.menu
+menu .menubar.help.menu -tearoff 0
+.menubar.help.menu add command -label About -command HelpAbout
+pack .menubar.file .menubar.help -side left
+
+# Contextual Menus
+menu .menu
+foreach i [list Exit] {
+    .menu add command -label $i -command $i
+}
+
+if {[tk windowingsystem]=="aqua"} {
+    bind . <2> "tk_popup .menu %X %Y"
+    bind . <Control-1> "tk_popup .menu %X %Y"
+} else {
+    bind . <3> "tk_popup .menu %X %Y"
+}
+
+# Add Tkhtml widget
+pack [ttk::scrollbar .vsb -orient vertical -command {.label yview}] -side right -fill y
+html .label -yscrollcommand {.vsb set} -shrink 1 -imagecmd GetImageCmd
+.label handler "node" "a" ATagHandler
+pack .label -fill both -expand 1
+
+# Handle special key
+bind all <F1> HelpAbout
+
+# Handle Key event for TKhtml widget
+bind .label <Prior> {%W yview scroll -1 pages}
+bind .label <Next>  {%W yview scroll 1 pages}
+bind .label <Up>    {%W yview scroll -1 pages}
+bind .label <Down>  {%W yview scroll 1 pages}
+bind .label <Left>  {%W yview scroll -1 pages}
+bind .label <Right> {%W yview scroll 1 pages}
+bind .label <Home>  {%W yview moveto 0}
+bind .label <End>   {%W yview moveto 1}
+
+bind .label <1>  {
+    HrefBinding .label %x %y
+}
+
+if {$argc == 1} {
+    set openfile [lindex $argv 0]
+    if {[file exists $openfile]==1} {
+        set ::basedir [file dirname $openfile]
+
+        set data [OpenMdFile $openfile]
+        ResetAndParse $data
+    } else {
+        puts stderr "File not exist!!!"
+    }
 }
 
