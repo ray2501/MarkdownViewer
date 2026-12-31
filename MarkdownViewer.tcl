@@ -62,7 +62,8 @@ proc invokeBrowser {url} {
     set commands {xdg-open open start}
     foreach browser $commands {
         if {$browser eq "start"} {
-            set command [list {*}[auto_execok start] {}]
+            set startCmd [auto_execok start]
+            set command [expr {$startCmd ne "" ? [list {*}$startCmd {}] : ""}]
         } else {
             set command [auto_execok $browser]
         }
@@ -140,7 +141,7 @@ proc ATagHandler {node} {
         set href [string trim [$node attr -default "" href]]
 
 	# Only for external link
-	if { [string first "#" $href] == -1 &&
+	if { [string index $href 0] ne "#" &&
 		[string trim [lindex [$node attr] 0]] != "name"} {
             $node dynamic set link
         }
